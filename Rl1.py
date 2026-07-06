@@ -14,15 +14,15 @@ def run(episodes):
     for episode in range(episodes):
         state = env.reset()
         terminated = False
+        truncated = False
 
-        while not done:
+        while not terminated and not truncated:
             if randomness.random() < epsilon:
                 action = env.action_space.sample()
             else:
                 action = np.argmax(q_table[state])
 
-            next_state, reward, terminated, truncated, _ = env.step(action)
-            done = terminated or truncated
+            next_state, reward, terminated, truncated = env.step(action)
 
             q_table[state, action] += learning_rate * (reward + discount_factor * np.max(q_table[next_state]) - q_table[state, action])
             state = next_state
